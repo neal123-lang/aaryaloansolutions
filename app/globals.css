@@ -1,0 +1,67 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --ink: #071526;
+  --navy: #081c35;
+  --gold: #0b57d0;
+  --muted: #667085;
+}
+* {
+  box-sizing: border-box;
+}
+html {
+  scroll-behavior: smooth;
+}
+body {
+  margin: 0;
+  background: #fff;
+  color: #101828;
+  /* font-family: Arial, Helvetica, sans-serif; */
+}
+a {
+  text-decoration: none;
+  color: inherit;
+}
+.container {
+  width: min(1180px, calc(100% - 40px));
+  margin-inline: auto;
+}
+.eyebrow {
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  font-size: 0.75rem;
+  font-weight: 800;
+  color: #0b57d0;
+}
+.section-title {
+  font-size: clamp(2rem, 4vw, 3.5rem);
+  line-height: 1.08;
+  font-weight: 800;
+  color: #081c35;
+}
+.section-copy {
+  font-size: 1.05rem;
+  line-height: 1.75;
+  color: #667085;
+}
+.glass {
+  background: rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(18px);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+.grid-bg {
+  background-image:
+    linear-gradient(rgba(8, 28, 53, 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(8, 28, 53, 0.035) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+.shadow-premium {
+  box-shadow: 0 24px 70px rgba(8, 28, 53, 0.12);
+}
+@media (max-width: 640px) {
+  .container {
+    width: min(100% - 28px, 1180px);
+  }
+}

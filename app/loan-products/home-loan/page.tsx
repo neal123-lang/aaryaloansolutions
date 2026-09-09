@@ -1,0 +1,1 @@
+import { ProductPage } from '@/components/home/ProductPage'; import { products } from '@/lib/products'; export const metadata={title:products['home-loan'].title}; export default function Page(){return <ProductPage {...products['home-loan']}/>}
