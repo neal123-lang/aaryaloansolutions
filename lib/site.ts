@@ -1,8 +1,8 @@
 export const site = {
-  name: 'Aarya Loans Solution Pvt. Ltd.',
-  shortName: 'Aarya Loans Solution',
-  url: 'https://www.aaryaloanssolution.com',
-  tagline: 'PAN-India Loan & Financial Solutions',
-  phone: '+91 91372 33955',
-  email: 'info@aaryaloanssolution.com',
+  name: "Aarya Loans Solution Pvt. Ltd.",
+  shortName: "Aarya Loans Solution",
+  url: "https://www.aaryaloans.com",
+  tagline: "PAN-India Loan & Financial Solutions",
+  phone: ["+91 8976604177",  "+91 7738779918"],
+  email: "info@aaryaloans.com",
 };

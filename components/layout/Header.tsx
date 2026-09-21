@@ -63,7 +63,7 @@ export function Header() {
     setMobileLoansOpen(false);
   };
 
-  const phoneNumber = site.phone.replace(/\s/g, "");
+  const phoneNumber = "+91 8976604177";
 
   return (
     <header className="sticky top-0 z-50 border-b border-slate-200 bg-white/95 backdrop-blur">
@@ -182,7 +182,7 @@ export function Header() {
             className="flex items-center gap-2 whitespace-nowrap text-sm font-bold text-[#081c35]"
           >
             <Phone size={16} className="text-[#0b57d0]" />
-            {site.phone}
+            +91 8976604177
           </a>
 
           <Link
@@ -206,7 +206,7 @@ export function Header() {
             />
 
             <span className="inline">
-              {site.phone}
+              +91 8976604177
             </span>
           </a>
 

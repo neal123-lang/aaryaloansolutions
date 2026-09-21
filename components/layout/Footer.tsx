@@ -203,7 +203,7 @@ export function Footer() {
           <div className="mt-5 grid gap-5 text-sm">
             {/* Phone */}
             <a
-              href={`tel:${site.phone.replace(/\s/g, "")}`}
+              href={`tel:+91 8976604177`}
               className="flex items-start gap-3 transition hover:text-white"
             >
               <Phone
@@ -214,7 +214,7 @@ export function Footer() {
               <div>
                 <p className="font-medium text-white">Call Us</p>
                 <p className="mt-1 text-slate-300">
-                  {site.phone}
+                  +91 8976604177, +91 7738779918
                 </p>
               </div>
             </a>

@@ -3,7 +3,7 @@
 import { FaWhatsapp } from "react-icons/fa";
 
 export function WhatsAppButton() {
-  const phoneNumber = "918976604177"; // Replace with actual WhatsApp number
+  const phoneNumber = "917738408678"; // Replace with actual WhatsApp number
 
   const message = encodeURIComponent(
     "Hello, I would like to know more about your loan and financial solutions."
