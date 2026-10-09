@@ -1,1 +1,4 @@
-import { redirect } from 'next/navigation'; export default function Page(){redirect('/eligibility')}
+import { redirect } from "next/navigation";
+export default function Page() {
+  redirect("/eligibility");
+}

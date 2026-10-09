@@ -65,3 +65,118 @@ a {
     width: min(100% - 28px, 1180px);
   }
 }
+
+@keyframes cardFloat {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+@keyframes personFloat {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+@keyframes orbit {
+  from {
+    transform: translate(-50%, -50%) rotate(0deg);
+  }
+  to {
+    transform: translate(-50%, -50%) rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .motion-safe\:animate-\[cardFloat_6s_ease-in-out_infinite\],
+  .motion-safe\:animate-\[cardFloat_7s_ease-in-out_infinite\],
+  .motion-safe\:animate-\[cardFloat_7\.5s_ease-in-out_infinite\],
+  .motion-safe\:animate-\[cardFloat_6\.5s_ease-in-out_infinite\],
+  .motion-safe\:animate-\[personFloat_7s_ease-in-out_infinite\],
+  .motion-safe\:animate-\[orbit_24s_linear_infinite\],
+  .motion-safe\:animate-\[orbit_30s_ease-in-out_infinite_reverse\] {
+    animation: none !important;
+  }
+}
+
+
+/* Premium financial network logo marquee */
+
+.logo-marquee {
+  width: 100%;
+  overflow: hidden;
+
+  /* Fade logos smoothly at the edges */
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent,
+    black 7%,
+    black 93%,
+    transparent
+  );
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    black 7%,
+    black 93%,
+    transparent
+  );
+}
+
+.logo-marquee-track {
+  display: flex;
+  width: max-content;
+  align-items: center;
+  gap: 1rem;
+  animation: logo-marquee-scroll linear infinite;
+  will-change: transform;
+}
+
+.logo-marquee-track:hover {
+  animation-play-state: paused;
+}
+
+.logo-marquee-reverse {
+  animation-name: logo-marquee-scroll-reverse;
+}
+
+@keyframes logo-marquee-scroll {
+  from {
+    transform: translateX(0);
+  }
+
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes logo-marquee-scroll-reverse {
+  from {
+    transform: translateX(-50%);
+  }
+
+  to {
+    transform: translateX(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .logo-marquee-track {
+    animation: none;
+    transform: none;
+  }
+
+  .logo-marquee {
+    overflow-x: auto;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+}

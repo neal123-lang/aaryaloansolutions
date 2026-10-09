@@ -9,7 +9,7 @@ import { FAQ } from "@/components/home/FAQ";
 import { CTASection } from "@/components/home/CTASection";
 import { Metadata } from "next";
 
- export const metadata: Metadata = {
+export const metadata: Metadata = {
   title: "Aarya Loans Solution | PAN-India Loan & Financial Solutions",
   description:
     "Explore personal loans, home loans, business loans, loan against property, car loans, education loans and other financial solutions through Aarya Loans Solution.",
@@ -26,15 +26,11 @@ import { Metadata } from "next";
   },
 };
 
-
 export default function Home() {
-
- 
-
   return (
     <>
       <HeroSection />
-      <DisclaimerBar />
+      {/* <DisclaimerBar /> */}
       <LoanProducts />
       <WhyChooseUs />
       <HowItWorks />
