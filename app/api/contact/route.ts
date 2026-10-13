@@ -31,7 +31,9 @@ export async function POST(request: Request) {
       to: [
         "info@aaryaloans.com",
         "ajay.hardeniya@gmail.com",
-        "satyamishra055@gmail.com",
+        "aaryaloanssolution@gmail.com",
+        "pandeyshweta88988@gmail.com",
+        "satya.mishra1984@gmail.com"
       ],
       replyTo: process.env.SMTP_USER,
       subject: `New Loan Enquiry - ${fullName}`,
