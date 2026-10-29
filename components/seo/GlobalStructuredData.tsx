@@ -1,6 +1,6 @@
 import { StructuredData } from "./StructuredData";
 
-const organizationId = "https://www.aaryaloans.com/#organization";
+const organizationId = "https://aaryaloans.com/#organization";
 
 export function GlobalStructuredData() {
   const data = {
@@ -11,7 +11,7 @@ export function GlobalStructuredData() {
         "@id": organizationId,
         name: "Aarya Loans Solution Pvt. Ltd.",
         legalName: "AARYA LOANS SOLUTION PRIVATE LIMITED",
-        url: "https://www.aaryaloans.com",
+        url: "https://aaryaloans.com",
         description:
           "Aarya Loans Solution Pvt. Ltd. is a PAN-India loan and financial product facilitator assisting customers with loan enquiries and applications through banks, NBFCs, housing finance companies and financial institutions.",
         telephone: "+91 8976604177",
@@ -27,8 +27,8 @@ export function GlobalStructuredData() {
       },
       {
         "@type": "WebSite",
-        "@id": "https://www.aaryaloans.com/#website",
-        url: "https://www.aaryaloans.com",
+        "@id": "https://aaryaloans.com/#website",
+        url: "https://aaryaloans.com",
         name: "Aarya Loans Solution",
         description: "PAN-India Loan & Financial Solutions",
         publisher: {
