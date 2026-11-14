@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState, type FormEvent } from "react";
@@ -33,27 +32,31 @@ export default function AdminLoginPage() {
     setLoading(true);
 
     try {
-      // TODO: Connect your secure authentication API here.
-      // Do not validate production credentials in the browser.
-      const response = await fetch("/api/admin/login", {
+      const response = await fetch("/api/auth/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, password, rememberMe }),
+        body: JSON.stringify({ email: email.trim(), password, rememberMe }),
       });
 
       const data = await response.json().catch(() => ({}));
 
       if (!response.ok) {
-        throw new Error(data.message || "Invalid credentials or login unavailable.");
+        throw new Error(data.message || "Invalid email or password.");
       }
 
-      // The backend should establish a secure session cookie.
-      window.location.assign(data.redirectTo || "/admin/dashboard");
+      // Go back to the page the person was trying to open, otherwise the dashboard.
+      const next = new URLSearchParams(window.location.search).get("next");
+      const target =
+        next && next.startsWith("/admin") && !next.startsWith("//")
+          ? next
+          : "/admin/dashboard";
+
+      window.location.assign(target);
     } catch (err) {
       setError(
         err instanceof Error
           ? err.message
-          : "Unable to sign in. Please try again."
+          : "Unable to sign in. Please try again.",
       );
     } finally {
       setLoading(false);
@@ -106,10 +109,26 @@ export default function AdminLoginPage() {
 
           <div className="mt-10 grid max-w-lg grid-cols-2 gap-3">
             {[
-              { number: "01", title: "Contact management", sub: "Organised lead lists" },
-              { number: "02", title: "Campaign workspace", sub: "Template-led outreach" },
-              { number: "03", title: "Delivery insights", sub: "Campaign monitoring" },
-              { number: "04", title: "Secure access", sub: "Protected admin area" },
+              {
+                number: "01",
+                title: "Contact management",
+                sub: "Organised lead lists",
+              },
+              {
+                number: "02",
+                title: "Campaign workspace",
+                sub: "Template-led outreach",
+              },
+              {
+                number: "03",
+                title: "Delivery insights",
+                sub: "Campaign monitoring",
+              },
+              {
+                number: "04",
+                title: "Secure access",
+                sub: "Protected admin area",
+              },
             ].map((item) => (
               <div
                 key={item.number}
@@ -199,9 +218,7 @@ export default function AdminLoginPage() {
                 >
                   Password
                 </label>
-                <span className="text-xs text-slate-500">
-                  Protected access
-                </span>
+                <span className="text-xs text-slate-500">Protected access</span>
               </div>
 
               <div className="group flex items-center rounded-xl border border-white/10 bg-white/[0.04] transition focus-within:border-blue-400/70 focus-within:ring-4 focus-within:ring-blue-500/10">

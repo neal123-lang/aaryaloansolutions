@@ -1,9 +1,8 @@
-
 "use client";
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   Search,
   Bell,
@@ -34,9 +33,26 @@ const routeLabels: Record<string, string> = {
   whatsapp: "WhatsApp Account",
   team: "Team & Access",
   settings: "Settings",
-  
+
   login: "Login",
 };
+
+type HeaderUser = {
+  name: string;
+  email: string;
+  role: "SUPER_ADMIN" | "ADMIN";
+};
+
+const roleLabel = (role: HeaderUser["role"]) =>
+  role === "SUPER_ADMIN" ? "Super Admin" : "Admin";
+
+const initialsOf = (name: string) =>
+  name
+    .trim()
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((part) => part[0]?.toUpperCase() ?? "")
+    .join("") || "?";
 
 export default function AppHeader() {
   const pathname = usePathname();
@@ -45,6 +61,53 @@ export default function AppHeader() {
   const [searchOpen, setSearchOpen] = useState(false);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
+
+  const [user, setUser] = useState<HeaderUser | null>(null);
+  const [signingOut, setSigningOut] = useState(false);
+
+  // Load the signed-in admin (skipped on the login page).
+  useEffect(() => {
+    if (pathname === "/admin/login") {
+      setUser(null);
+      return;
+    }
+
+    let cancelled = false;
+
+    async function loadUser() {
+      try {
+        const response = await fetch("/api/auth/me", { cache: "no-store" });
+        if (!response.ok) return;
+
+        const data = await response.json();
+        if (!cancelled && data?.admin) setUser(data.admin);
+      } catch {
+        // The header still works without the name.
+      }
+    }
+
+    loadUser();
+
+    // The Settings page fires this after the profile is saved.
+    window.addEventListener("admin-profile-updated", loadUser);
+
+    return () => {
+      cancelled = true;
+      window.removeEventListener("admin-profile-updated", loadUser);
+    };
+  }, [pathname]);
+
+  async function signOut() {
+    setSigningOut(true);
+
+    try {
+      await fetch("/api/auth/logout", { method: "POST" });
+    } catch {
+      // Even if the request fails, go to the login page.
+    }
+
+    window.location.assign("/login");
+  }
 
   const segments = pathname.split("/").filter(Boolean);
   const isLoginPage = pathname === "/admin/login";
@@ -62,18 +125,38 @@ export default function AppHeader() {
   const searchItems = [
     { label: "Dashboard", href: "/admin/dashboard", category: "Overview" },
     { label: "All Contacts", href: "/admin/contacts", category: "Contacts" },
-    { label: "Contact Lists", href: "/admin/contact-lists", category: "Contacts" },
+    {
+      label: "Contact Lists",
+      href: "/admin/contact-lists",
+      category: "Contacts",
+    },
     { label: "Campaigns", href: "/admin/campaigns", category: "Campaigns" },
-    { label: "Create Campaign", href: "/admin/campaigns/create", category: "Campaigns" },
-    { label: "Message Templates", href: "/admin/templates", category: "Campaigns" },
-    { label: "Delivery Reports", href: "/admin/reports", category: "Analytics" },
-    { label: "WhatsApp Account", href: "/admin/whatsapp", category: "Integrations" },
+    {
+      label: "Create Campaign",
+      href: "/admin/campaigns/create",
+      category: "Campaigns",
+    },
+    {
+      label: "Message Templates",
+      href: "/admin/templates",
+      category: "Campaigns",
+    },
+    {
+      label: "Delivery Reports",
+      href: "/admin/reports",
+      category: "Analytics",
+    },
+    {
+      label: "WhatsApp Account",
+      href: "/admin/whatsapp",
+      category: "Integrations",
+    },
     { label: "Team & Access", href: "/admin/team", category: "Workspace" },
     { label: "Settings", href: "/admin/settings", category: "Workspace" },
   ];
 
   const filteredSearchItems = searchItems.filter((item) =>
-    item.label.toLowerCase().includes(search.toLowerCase())
+    item.label.toLowerCase().includes(search.toLowerCase()),
   );
 
   return (
@@ -97,10 +180,7 @@ export default function AppHeader() {
                 className="flex min-w-0 items-center gap-1.5"
               >
                 {index > 0 && (
-                  <ChevronRight
-                    size={14}
-                    className="shrink-0 text-slate-300"
-                  />
+                  <ChevronRight size={14} className="shrink-0 text-slate-300" />
                 )}
 
                 {item.current ? (
@@ -310,15 +390,15 @@ export default function AppHeader() {
               className="flex items-center gap-2 rounded-xl p-1.5 transition hover:bg-slate-50 sm:gap-3 sm:pl-2"
             >
               <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-[#F58A45] to-[#E85C2A] text-xs font-extrabold text-white shadow-md shadow-orange-500/15">
-                AL
+                {user ? initialsOf(user.name) : "…"}
               </div>
 
               <div className="hidden text-left sm:block">
-                <p className="text-xs font-bold text-slate-800">
-                  Aarya Admin
+                <p className="max-w-[140px] truncate text-xs font-bold text-slate-800">
+                  {user?.name ?? "Loading..."}
                 </p>
                 <p className="mt-0.5 text-[10px] text-slate-400">
-                  Administrator
+                  {user ? roleLabel(user.role) : ""}
                 </p>
               </div>
 
@@ -331,12 +411,17 @@ export default function AppHeader() {
             {profileOpen && (
               <div className="absolute right-0 top-12 z-50 w-60 overflow-hidden rounded-2xl border border-slate-200 bg-white p-2 shadow-2xl shadow-slate-900/10">
                 <div className="border-b border-slate-100 px-3 py-3">
-                  <p className="text-xs font-bold text-slate-900">
-                    Aarya Admin
+                  <p className="truncate text-xs font-bold text-slate-900">
+                    {user?.name ?? "Loading..."}
                   </p>
-                  <p className="mt-1 text-[10px] text-slate-400">
-                    Administrator account
+                  <p className="mt-1 truncate text-[10px] text-slate-400">
+                    {user?.email ?? ""}
                   </p>
+                  {user && (
+                    <span className="mt-2 inline-flex rounded-md bg-blue-50 px-2 py-0.5 text-[10px] font-bold text-blue-700">
+                      {roleLabel(user.role)}
+                    </span>
+                  )}
                 </div>
 
                 <Link
@@ -348,14 +433,16 @@ export default function AppHeader() {
                   Profile & account
                 </Link>
 
-                <Link
-                  href="/admin/settings"
-                  onClick={() => setProfileOpen(false)}
-                  className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-xs text-slate-600 transition hover:bg-slate-50 hover:text-slate-900"
-                >
-                  <Settings2 size={16} className="text-slate-400" />
-                  Preferences
-                </Link>
+                {user?.role === "SUPER_ADMIN" && (
+                  <Link
+                    href="/admin/team"
+                    onClick={() => setProfileOpen(false)}
+                    className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-xs text-slate-600 transition hover:bg-slate-50 hover:text-slate-900"
+                  >
+                    <ShieldCheck size={16} className="text-slate-400" />
+                    Team & access
+                  </Link>
+                )}
 
                 {/* <Link
                   href="/admin/help"
@@ -368,14 +455,15 @@ export default function AppHeader() {
 
                 <div className="my-1 h-px bg-slate-100" />
 
-                <Link
-                  href="/admin/login"
-                  onClick={() => setProfileOpen(false)}
-                  className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-xs font-medium text-red-600 transition hover:bg-red-50"
+                <button
+                  type="button"
+                  onClick={signOut}
+                  disabled={signingOut}
+                  className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-xs font-medium text-red-600 transition hover:bg-red-50 disabled:opacity-60"
                 >
                   <LogOut size={16} />
-                  Sign out
-                </Link>
+                  {signingOut ? "Signing out..." : "Sign out"}
+                </button>
               </div>
             )}
           </div>
