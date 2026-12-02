@@ -29,8 +29,22 @@ function formatDate(date: string) {
   });
 }
 
+// export default async function ResourcesPage() {
+//   const posts = await getPublishedPosts();
+//   const featured = posts[0];
+//   const remaining = posts.slice(1);
+
 export default async function ResourcesPage() {
-  const posts = await getPublishedPosts();
+  type Posts = Awaited<ReturnType<typeof getPublishedPosts>>;
+
+  let posts: Posts = [];
+
+  try {
+    posts = await getPublishedPosts();
+  } catch (error) {
+    console.error("Failed to fetch published Notion posts:", error);
+  }
+
   const featured = posts[0];
   const remaining = posts.slice(1);
 

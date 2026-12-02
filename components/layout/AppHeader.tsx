@@ -290,7 +290,7 @@ export default function AppHeader() {
           </button>
 
           {/* WhatsApp connection indicator */}
-          <Link
+          {/* <Link
             href="/admin/whatsapp"
             className="hidden h-10 items-center gap-2 rounded-xl border border-amber-200 bg-amber-50 px-3 transition hover:bg-amber-100 sm:flex"
             title="Configure WhatsApp API"
@@ -300,7 +300,7 @@ export default function AppHeader() {
               Not connected
             </span>
             <span className="h-1.5 w-1.5 rounded-full bg-amber-500" />
-          </Link>
+          </Link> */}
 
           {/* Notifications */}
           <div className="relative">
