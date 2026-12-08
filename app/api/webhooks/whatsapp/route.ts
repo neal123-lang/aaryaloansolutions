@@ -1,0 +1,81 @@
+import crypto from "crypto";
+import { NextRequest, NextResponse } from "next/server";
+import { prisma } from "@/lib/prisma";
+import { refreshCounters } from "@/lib/campaign-sender";
+
+export const runtime = "nodejs";
+
+// Meta calls this once when you save the webhook URL in the dashboard.
+export async function GET(req: NextRequest) {
+  const p = req.nextUrl.searchParams;
+  if (
+    p.get("hub.mode") === "subscribe" &&
+    p.get("hub.verify_token") === process.env.WHATSAPP_VERIFY_TOKEN
+  ) {
+    return new NextResponse(p.get("hub.challenge") ?? "", { status: 200 });
+  }
+  return new NextResponse("Forbidden", { status: 403 });
+}
+
+function validSignature(raw: string, header: string | null) {
+  const secret = process.env.META_APP_SECRET;
+  if (!secret) return false;
+  if (!header) return false;
+  const expected =
+    "sha256=" + crypto.createHmac("sha256", secret).update(raw).digest("hex");
+  const a = Buffer.from(expected);
+  const b = Buffer.from(header);
+  return a.length === b.length && crypto.timingSafeEqual(a, b);
+}
+
+// Meta sends message status updates here (sent / delivered / read / failed).
+export async function POST(req: NextRequest) {
+  const raw = await req.text();
+
+  if (!validSignature(raw, req.headers.get("x-hub-signature-256"))) {
+    return new NextResponse("Invalid signature", { status: 401 });
+  }
+
+  try {
+    const body = JSON.parse(raw);
+    const touched = new Set<number>();
+
+    for (const entry of body.entry ?? []) {
+      for (const change of entry.changes ?? []) {
+        for (const s of change.value?.statuses ?? []) {
+          if (s.status !== "failed" || !s.id) continue;
+
+          const err = s.errors?.[0];
+          const recipient = await prisma.campaignRecipient.findUnique({
+            where: { whatsappMessageId: s.id },
+            select: { id: true, campaignId: true },
+          });
+          if (!recipient) continue;
+
+          await prisma.campaignRecipient.update({
+            where: { id: recipient.id },
+            data: {
+              status: "FAILED",
+              errorCode: String(err?.code ?? "UNKNOWN"),
+              errorMessage: String(
+                err?.error_data?.details ||
+                  err?.message ||
+                  err?.title ||
+                  "Delivery failed",
+              ).slice(0, 1000),
+              failedAt: new Date(),
+            },
+          });
+          touched.add(recipient.campaignId);
+        }
+      }
+    }
+
+    for (const id of touched) await refreshCounters(id);
+  } catch (e) {
+    console.error("WhatsApp webhook error:", e);
+  }
+
+  // Always 200, otherwise Meta keeps retrying.
+  return NextResponse.json({ ok: true });
+}
