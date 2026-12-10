@@ -38,6 +38,9 @@ export async function POST(req: NextRequest) {
 
   try {
     const body = JSON.parse(raw);
+    if (process.env.WHATSAPP_DEBUG === "true") {
+      console.log("[WA WEBHOOK]", JSON.stringify(body));
+    }
     const touched = new Set<number>();
 
     for (const entry of body.entry ?? []) {

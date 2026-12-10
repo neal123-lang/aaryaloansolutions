@@ -266,6 +266,18 @@ export async function sendTemplateMessage(args: {
       },
     };
 
+    const debug = process.env.WHATSAPP_DEBUG === "true";
+
+    if (debug) {
+      console.log(
+        "[WA SEND] request",
+        JSON.stringify({
+          url: `${GRAPH_URL}/${version}/${phoneNumberId}/messages`,
+          payload,
+        }),
+      );
+    }
+
     const response = await fetch(
       `${GRAPH_URL}/${version}/${phoneNumberId}/messages`,
       {
@@ -280,6 +292,14 @@ export async function sendTemplateMessage(args: {
     );
 
     const result = await response.json().catch(() => ({}));
+
+    // Always log failures; log successes too when debugging.
+    if (!response.ok || debug) {
+      console.log(
+        `[WA SEND] ${response.ok ? "OK" : "ERROR"} http=${response.status} to=${args.to} template=${args.templateName}/${args.language}`,
+        JSON.stringify(result),
+      );
+    }
 
     if (!response.ok) {
       return {
