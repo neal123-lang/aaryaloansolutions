@@ -43,8 +43,11 @@
 
 // enum LoanSegment {
 //   PERSONAL_LOAN
-//   BUSINESS_LOAN
 //   HOME_LOAN
+//   BUSINESS_LOAN
+//   LOAN_AGAINST_PROPERTY
+//   CAR_LOAN
+//   EDUCATION_LOAN
 //   OTHER
 // }
 
@@ -63,7 +66,7 @@
 // model Contact {
 //   id    Int     @id @default(autoincrement())
 //   name  String  @db.VarChar(150)
-//   phone String  @unique @db.VarChar(20)
+//   phone String  @unique @db.VarChar(20) // stored as digits only, with country code (E.164 without "+")
 //   email String? @db.VarChar(191)
 
 //   loanSegment LoanSegment
@@ -108,14 +111,14 @@
 // model WhatsAppTemplate {
 //   id Int @id @default(autoincrement())
 
-//   // Meta template identity
+//   // Meta template identity (name + language is unique on Meta)
 //   metaTemplateId String?          @unique @db.VarChar(191)
-//   name           String           @unique @db.VarChar(191)
+//   name           String           @db.VarChar(191)
 //   language       String           @db.VarChar(20)
 //   category       TemplateCategory @default(MARKETING)
 //   status         TemplateStatus   @default(UNKNOWN)
 
-//   // Store content for dashboard preview
+//   // Content stored for dashboard preview
 //   headerType String? @db.VarChar(30)
 //   headerText String? @db.Text
 //   bodyText   String  @db.Text
@@ -125,13 +128,13 @@
 //   components    Json?
 //   variableNames Json?
 
-//   // Meta sync tracking
 //   lastSyncedAt DateTime?
 //   createdAt    DateTime  @default(now())
 //   updatedAt    DateTime  @updatedAt
 
 //   campaigns Campaign[]
 
+//   @@unique([name, language])
 //   @@index([status, category])
 //   @@map("whatsapp_templates")
 // }
@@ -145,13 +148,6 @@
 //   PRODUCT_AWARENESS
 //   FOLLOW_UP
 //   CUSTOMER_ENGAGEMENT
-// }
-
-// enum CampaignAudience {
-//   PERSONAL_LOAN_PROSPECTS
-//   BUSINESS_LOAN_PROSPECTS
-//   HOME_LOAN_PROSPECTS
-//   ALL_ELIGIBLE_CONTACTS
 // }
 
 // enum CampaignScheduleType {
@@ -175,7 +171,9 @@
 
 //   campaignName String            @db.VarChar(191)
 //   objective    CampaignObjective
-//   audience     CampaignAudience
+
+//   // null = all eligible contacts, otherwise only this loan category
+//   audienceSegment LoanSegment?
 
 //   scheduleType CampaignScheduleType @default(IMMEDIATE)
 //   scheduledAt  DateTime?
@@ -183,23 +181,19 @@
 
 //   status CampaignStatus @default(DRAFT)
 
-//   // Selected Meta template
 //   templateId Int
 //   template   WhatsAppTemplate @relation(fields: [templateId], references: [id])
 
-//   // Optional template variables/default values
+//   // Body variable values, e.g. ["{{name}}", "10.5%"]. "{{name}}" is replaced per recipient.
 //   templateParams Json?
 
-//   // Who created this campaign
 //   createdById Int
 //   createdBy   Admin @relation(fields: [createdById], references: [id])
 
-//   // Campaign statistics
+//   // Statistics (refreshed by the sender)
 //   totalRecipients Int @default(0)
-//   queuedCount     Int @default(0)
+//   queuedCount     Int @default(0) // queued + processing
 //   sentCount       Int @default(0)
-//   deliveredCount  Int @default(0)
-//   readCount       Int @default(0)
 //   failedCount     Int @default(0)
 //   skippedCount    Int @default(0)
 
@@ -221,12 +215,9 @@
 // // -------------------------
 
 // enum RecipientStatus {
-//   PENDING
 //   QUEUED
 //   PROCESSING
 //   SENT
-//   DELIVERED
-//   READ
 //   FAILED
 //   SKIPPED
 // }
@@ -240,24 +231,22 @@
 //   contactId Int
 //   contact   Contact @relation(fields: [contactId], references: [id])
 
-//   // Snapshot of recipient details when campaign is created
+//   // Snapshot of recipient details when the campaign is launched
 //   phoneSnapshot String @db.VarChar(20)
 //   nameSnapshot  String @db.VarChar(150)
 
-//   status RecipientStatus @default(PENDING)
+//   status RecipientStatus @default(QUEUED)
 
-//   // WhatsApp Cloud API message ID
+//   // WhatsApp Cloud API message id (set when Meta accepts the message)
 //   whatsappMessageId String? @unique @db.VarChar(191)
 
 //   attempts     Int     @default(0)
 //   errorCode    String? @db.VarChar(100)
-//   errorMessage String? @db.Text
+//   errorMessage String? @db.Text // also holds the reason for SKIPPED
 
-//   queuedAt    DateTime?
-//   sentAt      DateTime?
-//   deliveredAt DateTime?
-//   readAt      DateTime?
-//   failedAt    DateTime?
+//   queuedAt DateTime?
+//   sentAt   DateTime?
+//   failedAt DateTime?
 
 //   createdAt DateTime @default(now())
 //   updatedAt DateTime @updatedAt
@@ -268,30 +257,6 @@
 //   @@index([phoneSnapshot])
 //   @@map("campaign_recipients")
 // }
-
-// // -------------------------
-// // Meta webhook event history
-// // -------------------------
-
-// model WebhookEvent {
-//   id Int @id @default(autoincrement())
-
-//   eventKey          String  @unique @db.VarChar(191)
-//   eventType         String  @db.VarChar(100)
-//   whatsappMessageId String? @db.VarChar(191)
-
-//   payload      Json
-//   processed    Boolean   @default(false)
-//   processedAt  DateTime?
-//   errorMessage String?   @db.Text
-
-//   createdAt DateTime @default(now())
-
-//   @@index([whatsappMessageId])
-//   @@index([processed, createdAt])
-//   @@map("webhook_events")
-// }
-
 generator client {
   provider = "prisma-client-js"
 }
@@ -362,6 +327,11 @@ model Contact {
   name  String  @db.VarChar(150)
   phone String  @unique @db.VarChar(20) // stored as digits only, with country code (E.164 without "+")
   email String? @db.VarChar(191)
+
+  // Financial profile (all optional)
+  salary     Int? // monthly salary in INR
+  loanAmount Int? // requested loan amount in INR
+  cibil      Int? // CIBIL score, 300-900
 
   loanSegment LoanSegment
   status      ContactStatus @default(ACTIVE)

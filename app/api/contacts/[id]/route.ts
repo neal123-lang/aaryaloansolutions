@@ -1,14 +1,15 @@
 // import { NextRequest, NextResponse } from "next/server";
+// import { LoanSegment } from "@prisma/client";
 
 // import { prisma } from "@/lib/prisma";
 // import { requireAdmin } from "@/lib/require-admin";
+// import { normalizePhone } from "@/lib/phone";
 
 // type RouteContext = {
 //   params: Promise<{ id: string }>;
 // };
 
-// const validSegments = ["PERSONAL_LOAN", "BUSINESS_LOAN", "HOME_LOAN", "OTHER"];
-
+// const validSegments = new Set<string>(Object.values(LoanSegment));
 // const validStatuses = ["ACTIVE", "INACTIVE", "BLOCKED"];
 
 // export async function PATCH(request: NextRequest, context: RouteContext) {
@@ -31,7 +32,11 @@
 //     const data: any = {};
 
 //     if (body.name !== undefined) {
-//       if (typeof body.name !== "string" || !body.name.trim()) {
+//       if (
+//         typeof body.name !== "string" ||
+//         !body.name.trim() ||
+//         body.name.trim().length > 150
+//       ) {
 //         return NextResponse.json(
 //           { message: "Invalid contact name." },
 //           { status: 400 },
@@ -49,25 +54,35 @@
 //     }
 
 //     if (body.phone !== undefined) {
-//       if (typeof body.phone !== "string" || !body.phone.trim()) {
+//       const phone = normalizePhone(body.phone);
+
+//       if (!phone) {
 //         return NextResponse.json(
 //           { message: "Invalid phone number." },
 //           { status: 400 },
 //         );
 //       }
 
-//       data.phone = body.phone.trim();
+//       data.phone = phone;
 //     }
 
 //     if (body.loanSegment !== undefined) {
-//       if (!validSegments.includes(body.loanSegment)) {
+//       const segment =
+//         typeof body.loanSegment === "string"
+//           ? body.loanSegment
+//               .trim()
+//               .toUpperCase()
+//               .replace(/[\s-]+/g, "_")
+//           : "";
+
+//       if (!validSegments.has(segment)) {
 //         return NextResponse.json(
 //           { message: "Invalid loan segment." },
 //           { status: 400 },
 //         );
 //       }
 
-//       data.loanSegment = body.loanSegment;
+//       data.loanSegment = segment;
 //     }
 
 //     if (body.status !== undefined) {
@@ -79,6 +94,13 @@
 //       }
 
 //       data.status = body.status;
+//     }
+
+//     if (Object.keys(data).length === 0) {
+//       return NextResponse.json(
+//         { message: "No valid fields provided." },
+//         { status: 400 },
+//       );
 //     }
 
 //     const contact = await prisma.contact.update({
@@ -115,7 +137,7 @@
 // }
 
 // // DELETE means deactivate, not physically delete.
-// export async function DELETE(request: NextRequest, context: RouteContext) {
+// export async function DELETE(_request: NextRequest, context: RouteContext) {
 //   const auth = await requireAdmin(["SUPER_ADMIN", "ADMIN"]);
 //   if (auth.response) return auth.response;
 
@@ -135,9 +157,7 @@
 //       data: { status: "INACTIVE" },
 //     });
 
-//     return NextResponse.json({
-//       message: "Contact deactivated successfully.",
-//     });
+//     return NextResponse.json({ message: "Contact deactivated successfully." });
 //   } catch (error: any) {
 //     if (error?.code === "P2025") {
 //       return NextResponse.json(
@@ -152,13 +172,17 @@
 //     );
 //   }
 // }
-
 import { NextRequest, NextResponse } from "next/server";
 import { LoanSegment } from "@prisma/client";
 
 import { prisma } from "@/lib/prisma";
 import { requireAdmin } from "@/lib/require-admin";
 import { normalizePhone } from "@/lib/phone";
+import {
+  parseCibil,
+  parseLoanAmount,
+  parseSalary,
+} from "@/lib/contact-financials";
 
 type RouteContext = {
   params: Promise<{ id: string }>;
@@ -251,6 +275,23 @@ export async function PATCH(request: NextRequest, context: RouteContext) {
       data.status = body.status;
     }
 
+    const financialFields = [
+      ["salary", parseSalary],
+      ["loanAmount", parseLoanAmount],
+      ["cibil", parseCibil],
+    ] as const;
+
+    for (const [field, parser] of financialFields) {
+      if (body[field] === undefined) continue;
+
+      const parsed = parser(body[field]);
+      if (!parsed.ok) {
+        return NextResponse.json({ message: parsed.message }, { status: 400 });
+      }
+
+      data[field] = parsed.value;
+    }
+
     if (Object.keys(data).length === 0) {
       return NextResponse.json(
         { message: "No valid fields provided." },
@@ -291,7 +332,8 @@ export async function PATCH(request: NextRequest, context: RouteContext) {
   }
 }
 
-// DELETE means deactivate, not physically delete.
+// DELETE permanently removes the contact (and its campaign-recipient rows).
+// To only stop messaging a contact, PATCH { status: "INACTIVE" } instead.
 export async function DELETE(_request: NextRequest, context: RouteContext) {
   const auth = await requireAdmin(["SUPER_ADMIN", "ADMIN"]);
   if (auth.response) return auth.response;
@@ -307,12 +349,14 @@ export async function DELETE(_request: NextRequest, context: RouteContext) {
       );
     }
 
-    await prisma.contact.update({
-      where: { id: contactId },
-      data: { status: "INACTIVE" },
-    });
+    // Recipient rows reference the contact without cascade, so remove them first.
+    // Both statements run in one transaction: if the contact doesn't exist, nothing changes.
+    await prisma.$transaction([
+      prisma.campaignRecipient.deleteMany({ where: { contactId } }),
+      prisma.contact.delete({ where: { id: contactId } }),
+    ]);
 
-    return NextResponse.json({ message: "Contact deactivated successfully." });
+    return NextResponse.json({ message: "Contact deleted successfully." });
   } catch (error: any) {
     if (error?.code === "P2025") {
       return NextResponse.json(
@@ -321,8 +365,10 @@ export async function DELETE(_request: NextRequest, context: RouteContext) {
       );
     }
 
+    console.error("Delete contact error:", error);
+
     return NextResponse.json(
-      { message: "Failed to deactivate contact." },
+      { message: "Failed to delete contact." },
       { status: 500 },
     );
   }
