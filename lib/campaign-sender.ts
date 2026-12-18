@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { sendTemplateMessage } from "@/lib/whatsapp";
+import { logOutboundMessage, renderTemplateBody } from "@/lib/inbox";
 
 const BATCH_SIZE = 20;
 const SEND_DELAY_MS = 150; // ~6 messages/second, well under Meta's throughput limit
@@ -403,6 +404,21 @@ export async function processCampaign(campaignId: number) {
               errorMessage: null,
             },
           });
+          try {
+            await logOutboundMessage({
+              phone: recipient.phoneSnapshot,
+              body: renderTemplateBody(
+                campaign.template.bodyText,
+                buildBodyParams(
+                  campaign.templateParams,
+                  recipient.nameSnapshot,
+                ),
+              ),
+              whatsappMessageId: result.messageId,
+            });
+          } catch (e) {
+            console.error("Inbox log failed:", e);
+          }
         } else {
           await prisma.campaignRecipient.update({
             where: { id: recipient.id },
