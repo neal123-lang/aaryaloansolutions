@@ -1,9 +1,8 @@
-
 "use client";
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   LayoutDashboard,
   Users,
@@ -25,6 +24,7 @@ import {
   WalletCards,
   PanelLeftClose,
   PanelLeftOpen,
+  Inbox,
 } from "lucide-react";
 import Image from "next/image";
 
@@ -60,13 +60,22 @@ const sections: NavSection[] = [
       { label: "Campaigns", href: "/admin/campaigns", icon: Send },
       // { label: "Create Campaign", href: "/admin/campaigns/create", icon: Plus },
       { label: "Message Templates", href: "/admin/templates", icon: FileText },
-      { label: "Delivery Reports", href: "/admin/reports", icon: ChartNoAxesCombined },
+      {
+        label: "Delivery Reports",
+        href: "/admin/reports",
+        icon: ChartNoAxesCombined,
+      },
+      { label: "Inbox", href: "/admin/inbox", icon: Inbox },
     ],
   },
   {
     title: "WORKSPACE",
     items: [
-      { label: "WhatsApp Account", href: "/admin/whatsapp", icon: MessageSquareText },
+      {
+        label: "WhatsApp Account",
+        href: "/admin/whatsapp",
+        icon: MessageSquareText,
+      },
       { label: "Team & Access", href: "/admin/team", icon: ShieldCheck },
       { label: "Settings", href: "/admin/settings", icon: Settings2 },
     ],
@@ -85,6 +94,28 @@ export default function AdminSidebar({
   const pathname = usePathname();
   const [collapsed, setCollapsed] = useState(false);
   const [internalMobileOpen, setInternalMobileOpen] = useState(false);
+
+  const [unread, setUnread] = useState(0);
+
+  useEffect(() => {
+    let stopped = false;
+    const load = async () => {
+      try {
+        const res = await fetch("/api/inbox/unread-count", {
+          cache: "no-store",
+        });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (!stopped) setUnread(data.count ?? 0);
+      } catch {}
+    };
+    load();
+    const timer = setInterval(load, 30_000);
+    return () => {
+      stopped = true;
+      clearInterval(timer);
+    };
+  }, []);
 
   const mobileOpen = controlledMobileOpen ?? internalMobileOpen;
 
@@ -116,18 +147,16 @@ export default function AdminSidebar({
       )}
 
       <aside
-  className={[
-    "fixed inset-y-0 left-0 z-50 flex h-dvh flex-col",
-    "border-r border-white/[0.07]",
-    "bg-[#091528] text-slate-300",
-    "shadow-2xl shadow-slate-950/20",
-    "transition-[width,transform] duration-300 ease-in-out",
-    collapsed ? "w-[88px]" : "w-[280px]",
-    mobileOpen
-      ? "translate-x-0"
-      : "-translate-x-full lg:translate-x-0",
-  ].join(" ")}
->
+        className={[
+          "fixed inset-y-0 left-0 z-50 flex h-dvh flex-col",
+          "border-r border-white/[0.07]",
+          "bg-[#091528] text-slate-300",
+          "shadow-2xl shadow-slate-950/20",
+          "transition-[width,transform] duration-300 ease-in-out",
+          collapsed ? "w-[88px]" : "w-[280px]",
+          mobileOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0",
+        ].join(" ")}
+      >
         {/* Brand */}
         <div className="flex h-[82px] shrink-0 items-center justify-between border-b border-white/[0.07] px-5">
           <Link
@@ -135,11 +164,15 @@ export default function AdminSidebar({
             className="flex min-w-0 items-center gap-3"
             onClick={closeMobile}
           >
-           
-
             {!collapsed && (
               <div className="min-w-0">
-                <Image src="/images/logo.png" alt="Aarya Logo" width={120} height={30} className="h-auto w-[80%]" />
+                <Image
+                  src="/images/logo.png"
+                  alt="Aarya Logo"
+                  width={120}
+                  height={30}
+                  className="h-auto w-[80%]"
+                />
               </div>
             )}
           </Link>
@@ -228,7 +261,10 @@ export default function AdminSidebar({
                       pathname.startsWith(`${item.href}/`));
 
                   const Icon = item.icon;
-
+                  const badge =
+                    item.href === "/admin/inbox" && unread > 0
+                      ? String(unread)
+                      : item.badge;
                   return (
                     <Link
                       key={item.href}
@@ -264,9 +300,9 @@ export default function AdminSidebar({
                         <>
                           <span className="min-w-0 flex-1">{item.label}</span>
 
-                          {item.badge && (
+                          {badge && (
                             <span className="rounded-md bg-blue-500/15 px-2 py-0.5 text-[9px] font-bold text-blue-300">
-                              {item.badge}
+                              {badge}
                             </span>
                           )}
 

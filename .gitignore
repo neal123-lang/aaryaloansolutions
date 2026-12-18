@@ -1,5 +1,5 @@
 node_modules
 .next
-.env*
 
 /lib/generated/prisma
+config.bat

@@ -2,6 +2,7 @@ import crypto from "crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { refreshCounters } from "@/lib/campaign-sender";
+import { saveInboundMessage, updateOutboundStatus } from "@/lib/inbox";
 
 export const runtime = "nodejs";
 
@@ -46,6 +47,14 @@ export async function POST(req: NextRequest) {
     for (const entry of body.entry ?? []) {
       for (const change of entry.changes ?? []) {
         for (const s of change.value?.statuses ?? []) {
+          // NEW: keep the chat ticks in sync (sent / delivered / read / failed)
+          if (s.id) {
+            try {
+              await updateOutboundStatus(s.id, s.status);
+            } catch (e) {
+              console.error("Inbox status update failed:", e);
+            }
+          }
           if (s.status !== "failed" || !s.id) continue;
 
           const err = s.errors?.[0];
@@ -70,6 +79,20 @@ export async function POST(req: NextRequest) {
             },
           });
           touched.add(recipient.campaignId);
+        }
+        // NEW: messages that customers send to your number
+        const profileNames = new Map<string, string>();
+        for (const c of change.value?.contacts ?? []) {
+          if (c.wa_id && c.profile?.name)
+            profileNames.set(c.wa_id, c.profile.name);
+        }
+
+        for (const m of change.value?.messages ?? []) {
+          try {
+            await saveInboundMessage(m, profileNames.get(m.from));
+          } catch (e) {
+            console.error("Inbox save failed:", e);
+          }
         }
       }
     }

@@ -521,3 +521,60 @@ model CampaignRecipient {
   @@index([phoneSnapshot])
   @@map("campaign_recipients")
 }
+
+// -------------------------
+// Inbox (WhatsApp chat history)
+// -------------------------
+
+enum MessageDirection {
+  INBOUND
+  OUTBOUND
+}
+
+enum ChatMessageStatus {
+  RECEIVED
+  SENT
+  DELIVERED
+  READ
+  FAILED
+}
+
+model Conversation {
+  id                 Int       @id @default(autoincrement())
+  phone              String    @unique @db.VarChar(20)
+  profileName        String?   @db.VarChar(150)
+  lastMessageAt      DateTime
+  lastMessagePreview String?   @db.VarChar(255)
+  lastInboundAt      DateTime?
+  unreadCount        Int       @default(0)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  messages ChatMessage[]
+
+  @@index([lastMessageAt])
+  @@index([lastInboundAt])
+  @@map("conversations")
+}
+
+model ChatMessage {
+  id             Int          @id @default(autoincrement())
+  conversationId Int
+  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+
+  direction MessageDirection
+  type      String           @db.VarChar(30) // text, button, image, template, ...
+  body      String?          @db.Text
+  mediaId   String?          @db.VarChar(191)
+  mimeType  String?          @db.VarChar(100)
+
+  whatsappMessageId String?           @unique @db.VarChar(191)
+  status            ChatMessageStatus @default(RECEIVED)
+
+  sentAt    DateTime
+  createdAt DateTime @default(now())
+
+  @@index([conversationId, sentAt])
+  @@map("chat_messages")
+}
