@@ -161,19 +161,7 @@ export function LoanEnquiryForm({
           next steps.
         </p>
 
-        <div className="mt-5 flex items-center gap-3 border-t border-slate-100 pt-4">
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#081c35] text-white">
-            <LockKeyhole className="h-4 w-4" />
-          </div>
-          <div>
-            <p className="text-xs font-bold text-[#081c35]">
-              Your enquiry, handled with care
-            </p>
-            <p className="mt-0.5 text-[11px] leading-5 text-slate-500">
-              Information is used to respond to your request.
-            </p>
-          </div>
-        </div>
+       
       </div>
 
       {done ? (

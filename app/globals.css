@@ -37,13 +37,11 @@ a {
 }
 .section-title {
   font-size: clamp(2rem, 4vw, 3.5rem);
-  line-height: 1.08;
   font-weight: 800;
   color: #081c35;
 }
 .section-copy {
   font-size: 1.05rem;
-  line-height: 1.75;
   color: #667085;
 }
 .glass {
