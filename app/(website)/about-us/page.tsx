@@ -21,14 +21,40 @@ import {
   MapPin,
 } from "lucide-react";
 
+
 export const metadata: Metadata = {
-  title: "About Aarya Loans Solution",
+  title: "About Aarya Loans Solution | Loan Assistance Across India",
+
   description:
-    "Learn about Aarya Loans Solution Pvt. Ltd., a PAN-India loan and financial solutions company helping individuals and businesses explore relevant financing options.",
+    "Learn about Aarya Loans Solution Pvt. Ltd., a PAN-India loan facilitation company helping individuals, professionals and businesses explore personal, home, business and other financing options.",
+
   alternates: {
-    canonical: "/about-us",
+    canonical: "https://www.aaryaloans.com/about-us",
+  },
+
+  openGraph: {
+    title: "About Aarya Loans Solution | Our Company & Services",
+    description:
+      "Discover Aarya Loans Solution's approach to helping individuals and businesses explore financing options through relevant lending partners across India.",
+    url: "https://www.aaryaloans.com/about-us",
+    siteName: "Aarya Loans Solution",
+    locale: "en_IN",
+    type: "website",
+  },
+
+  twitter: {
+    card: "summary_large_image",
+    title: "About Aarya Loans Solution",
+    description:
+      "Learn about our company, loan facilitation services and approach to helping customers explore financing options across India.",
+  },
+
+  robots: {
+    index: true,
+    follow: true,
   },
 };
+
 
 const customerGroups = [
   {

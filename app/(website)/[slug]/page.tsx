@@ -97,6 +97,7 @@ export async function generateStaticParams() {
   }
 }
 
+
 export async function generateMetadata({
   params,
 }: PageProps): Promise<Metadata> {
@@ -106,7 +107,10 @@ export async function generateMetadata({
   if (!post) {
     return {
       title: "Article Not Found",
-      robots: { index: false, follow: false },
+      robots: {
+        index: false,
+        follow: false,
+      },
     };
   }
 
@@ -120,29 +124,52 @@ export async function generateMetadata({
   return {
     title,
     description,
-    alternates: { canonical },
+    alternates: {
+      canonical,
+    },
+    robots: {
+      index: true,
+      follow: true,
+    },
     openGraph: {
       type: "article",
+      locale: "en_IN",
       siteName: "Aarya Loans Solution",
       url: canonical,
       title,
       description,
       ...(post.publishedDate
-        ? { publishedTime: post.publishedDate }
+        ? {
+            publishedTime: post.publishedDate,
+          }
         : {}),
-      authors: [post.author || "Aarya Loans Editorial Team"],
+      authors: [
+        post.author || "Aarya Loans Editorial Team",
+      ],
       ...(post.image
-        ? { images: [{ url: post.image, alt: post.title }] }
+        ? {
+            images: [
+              {
+                url: post.image,
+                alt: post.title,
+              },
+            ],
+          }
         : {}),
     },
     twitter: {
       card: "summary_large_image",
       title,
       description,
-      ...(post.image ? { images: [post.image] } : {}),
+      ...(post.image
+        ? {
+            images: [post.image],
+          }
+        : {}),
     },
   };
 }
+
 
 /* ---------------------------------------
    Inline rich text
@@ -768,26 +795,48 @@ export default async function BlogArticlePage({
 
   const canonical = `${SITE_URL}/${post.slug}`;
 
-  const articleSchema = {
-    "@context": "https://schema.org",
-    "@type": "Article",
-    headline: post.title,
-    description: post.seoDescription || post.excerpt || "",
-    mainEntityOfPage: canonical,
-    ...(post.publishedDate
-      ? { datePublished: post.publishedDate }
+ 
+const articleSchema = {
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "@id": `${canonical}#article`,
+  headline: post.title,
+  description: post.seoDescription || post.excerpt || "",
+  mainEntityOfPage: {
+    "@type": "WebPage",
+    "@id": canonical,
+  },
+  inLanguage: "en-IN",
+  ...(post.publishedDate
+    ? {
+        datePublished: post.publishedDate,
+      }
+    : {}),
+  ...(post.updatedDate
+    ? {
+        dateModified: post.updatedDate,
+      }
+    : post.publishedDate
+      ? {
+          dateModified: post.publishedDate,
+        }
       : {}),
-    author: {
-      "@type": "Organization",
-      name: post.author || "Aarya Loans Editorial Team",
-    },
-    publisher: {
-      "@type": "Organization",
-      name: "Aarya Loans Solution Pvt. Ltd.",
-      url: SITE_URL,
-    },
-    ...(post.image ? { image: [post.image] } : {}),
-  };
+  author: {
+    "@type": "Organization",
+    name: post.author || "Aarya Loans Editorial Team",
+  },
+  publisher: {
+    "@type": "Organization",
+    name: "Aarya Loans Solution Pvt. Ltd.",
+    url: SITE_URL,
+  },
+  ...(post.image
+    ? {
+        image: [post.image],
+      }
+    : {}),
+};
+
 
   const breadcrumbSchema = {
     "@context": "https://schema.org",

@@ -134,7 +134,7 @@ export function Header() {
   return (
     <header className="sticky top-0 z-50 border-b border-slate-200/80 bg-white/95 shadow-[0_4px_24px_rgba(8,28,53,0.035)] backdrop-blur-xl">
       {/* Main navigation bar */}
-      <div className="container mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="container mx-auto">
         <div className="flex h-[76px] items-center justify-between gap-4 lg:h-[88px]">
           {/* Brand logo */}
           <Link

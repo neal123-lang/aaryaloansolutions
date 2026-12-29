@@ -100,12 +100,12 @@ export function WhyChooseUs() {
               </span>
             </div>
 
-            <h2 className="mt-7 max-w-xl text-3xl font-bold leading-7 tracking-[-0.04em] sm:text-4xl lg:text-[3.25rem]">
-              Financing guidance built around{" "}
-              <span className="bg-gradient-to-r from-[#ff956e] to-[#f1592c] bg-clip-text text-transparent">
-                your requirements.
-              </span>
-            </h2>
+           <h2 className="mt-7 max-w-xl text-3xl font-bold leading-[1.15] tracking-[-0.04em] sm:text-4xl lg:text-[3.25rem]">
+  Financing guidance built around{" "}
+  <span className="bg-gradient-to-r from-[#ff956e] to-[#f1592c] bg-clip-text text-transparent">
+    your requirements.
+  </span>
+</h2>
 
             <p className="mt-6 max-w-lg text-base leading-7 text-slate-300 sm:text-lg sm:leading-7">
               Every financial requirement is different. Aarya Loans helps

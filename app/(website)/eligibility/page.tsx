@@ -18,14 +18,40 @@ import {
 
 import { LoanEnquiryForm } from "@/components/forms/LoanEnquiryForm";
 
+
 export const metadata: Metadata = {
-  title: "Loan Eligibility",
+  title: "Loan Eligibility in India – Check Requirements & Documents",
+
   description:
-    "Understand the factors that may affect personal and other loan eligibility, including income, employment, credit history and documentation. Submit an enquiry to discuss your requirements.",
+    "Understand loan eligibility criteria in India. Explore how income, employment, credit history, repayment capacity and documentation may affect personal, home and business loan applications.",
+
   alternates: {
-    canonical: "/eligibility",
+    canonical: "https://www.aaryaloans.com/eligibility",
+  },
+
+  openGraph: {
+    title: "Loan Eligibility in India | Aarya Loans Solution",
+    description:
+      "Understand the factors lenders may consider when assessing loan applications, including income, credit history, employment and documentation.",
+    url: "https://www.aaryaloans.com/eligibility",
+    siteName: "Aarya Loans Solution",
+    locale: "en_IN",
+    type: "website",
+  },
+
+  twitter: {
+    card: "summary_large_image",
+    title: "Loan Eligibility in India | Aarya Loans",
+    description:
+      "Explore loan eligibility factors, income requirements and documents that lenders may consider.",
+  },
+
+  robots: {
+    index: true,
+    follow: true,
   },
 };
+
 
 const eligibilityFactors = [
   {

@@ -15,14 +15,40 @@ import {
 import { LoanEnquiryForm } from "@/components/forms/LoanEnquiryForm";
 import { site } from "@/lib/site";
 
+
 export const metadata: Metadata = {
-  title: "Contact Us",
+  title: "Contact Aarya Loans Solution | Loan Enquiries Across India",
+
   description:
-    "Contact Aarya Loans Solution for personal, home, business, car and other loan enquiries. Speak with our team about your financial requirements.",
+    "Contact Aarya Loans Solution for personal, home, business, car and other loan enquiries. Call, email or submit an online enquiry to discuss financing options across India.",
+
   alternates: {
-    canonical: "/contact-us",
+    canonical: "https://www.aaryaloans.com/contact-us",
+  },
+
+  openGraph: {
+    title: "Contact Aarya Loans Solution | Loan Enquiries",
+    description:
+      "Get in touch with Aarya Loans Solution to discuss personal, home, business and other loan requirements. Connect with our team for enquiry assistance across India.",
+    url: "https://www.aaryaloans.com/contact-us",
+    siteName: "Aarya Loans Solution",
+    locale: "en_IN",
+    type: "website",
+  },
+
+  twitter: {
+    card: "summary_large_image",
+    title: "Contact Aarya Loans Solution",
+    description:
+      "Contact our team to discuss your loan requirements and explore potential financing options.",
+  },
+
+  robots: {
+    index: true,
+    follow: true,
   },
 };
+
 
 const contactDetails = [
   {

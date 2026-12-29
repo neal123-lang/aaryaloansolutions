@@ -1,4 +1,3 @@
-
 import type { Metadata } from "next";
 import Link from "next/link";
 import {
@@ -16,11 +15,30 @@ import {
 import { NetworkSection } from "@/components/home/NetworkSection";
 
 export const metadata: Metadata = {
-  title: "Banking & Finance Network",
+  title: "Banking & Financial Network",
   description:
-    "Explore the banking and financial institution landscape relevant to Aarya Loans Solution. Learn how we approach loan options with transparency and lender-led decisions.",
+    "Learn how Aarya Loans Solution approaches banking and financial institution networks to help individuals and businesses explore relevant loan options across India.",
   alternates: {
-    canonical: "/partner-network",
+    canonical: "https://www.aaryaloans.com/partner-network",
+  },
+  openGraph: {
+    title: "Banking & Financial Network | Aarya Loans Solution",
+    description:
+      "Discover Aarya Loans Solution's requirement-led approach to exploring financing options through banks and financial institutions.",
+    url: "https://www.aaryaloans.com/partner-network",
+    siteName: "Aarya Loans Solution",
+    type: "website",
+    locale: "en_IN",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Banking & Financial Network | Aarya Loans Solution",
+    description:
+      "Explore Aarya Loans Solution's approach to banking and financial institution networks.",
+  },
+  robots: {
+    index: true,
+    follow: true,
   },
 };
 
@@ -80,17 +98,18 @@ export default function Page() {
               </div>
 
               <h1 className="mt-7 max-w-3xl text-4xl font-bold leading-[1.12] tracking-tight sm:text-5xl lg:text-6xl">
-                Connecting financial needs with{" "}
+                Exploring India's{" "}
                 <span className="text-[#ff9a68]">
-                  informed possibilities.
+                  Banking & Financial Network.
                 </span>
               </h1>
 
               <p className="mt-6 max-w-2xl text-base leading-8 text-slate-300 sm:text-lg">
-                Explore the wider banking and finance landscape with a
-                requirement-led approach. We focus on clear communication,
-                relevant information and a transparent understanding of the
-                next steps.
+                Aarya Loans Solution helps individuals and businesses explore
+                relevant financing possibilities through a requirement-led
+                approach to banks and financial institutions. We focus on
+                transparent communication, relevant information and lender-led
+                assessments.
               </p>
 
               <div className="mt-9 flex flex-wrap gap-4">
@@ -239,8 +258,7 @@ export default function Page() {
 
             <p className="mt-4 text-base leading-7 text-slate-600">
               A considered approach to financial enquiries starts with
-              understanding, transparent information and realistic
-              expectations.
+              understanding, transparent information and realistic expectations.
             </p>
           </div>
 
@@ -320,11 +338,10 @@ export default function Page() {
           <p className="mx-auto mt-7 max-w-4xl text-center text-xs leading-6 text-slate-500">
             References to banks and financial institutions are for general
             informational purposes. Their inclusion does not, by itself,
-            establish a partnership, endorsement or authorisation. Any
-            financing is subject to the relevant lender&apos;s policies,
-            eligibility criteria, terms and final approval. Use institutional
-            logos only where their use and any relevant relationship have been
-            verified.
+            establish a partnership, endorsement or authorisation. Any financing
+            is subject to the relevant lender&apos;s policies, eligibility
+            criteria, terms and final approval. Use institutional logos only
+            where their use and any relevant relationship have been verified.
           </p>
         </div>
       </section>

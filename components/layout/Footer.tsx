@@ -174,6 +174,13 @@ export function Footer() {
             </Link>
 
             <Link
+              href="/faq"
+              className="transition hover:text-white"
+            >
+              Frequently Asked Questions
+            </Link>
+
+            <Link
               href="/partner-network"
               className="transition hover:text-white"
             >
