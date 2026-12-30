@@ -1,4 +1,3 @@
-
 import "server-only";
 
 const NOTION_API = "https://api.notion.com/v1";
@@ -17,6 +16,7 @@ export type BlogPost = {
   seoTitle: string;
   seoDescription: string;
   publishedDate: string;
+  updatedDate: string;
   author: string;
   url: string;
 };
@@ -39,15 +39,12 @@ function getRichText(value: any): string {
 
 function getProperty(
   page: NotionRecord,
-  name: string
+  name: string,
 ): NotionRecord | undefined {
   return page?.properties?.[name];
 }
 
-function getPropertyText(
-  page: NotionRecord,
-  name: string
-): string {
+function getPropertyText(page: NotionRecord, name: string): string {
   const property = getProperty(page, name);
 
   if (!property) return "";
@@ -84,9 +81,7 @@ function getPropertyText(
       return property.phone_number ?? "";
 
     case "number":
-      return property.number == null
-        ? ""
-        : String(property.number);
+      return property.number == null ? "" : String(property.number);
 
     case "checkbox":
       return property.checkbox ? "true" : "false";
@@ -115,11 +110,7 @@ function getImage(page: NotionRecord): string {
     );
   }
 
-  return (
-    page.cover?.external?.url ??
-    page.cover?.file?.url ??
-    ""
-  );
+  return page.cover?.external?.url ?? page.cover?.file?.url ?? "";
 }
 
 function makeSlug(title: string): string {
@@ -138,9 +129,7 @@ function getPost(page: NotionRecord): BlogPost {
     getPropertyText(page, "Name") ||
     "Untitled article";
 
-  const slug =
-    getPropertyText(page, "Slug").trim() ||
-    makeSlug(title);
+  const slug = getPropertyText(page, "Slug").trim() || makeSlug(title);
 
   const excerpt = getPropertyText(page, "Excerpt");
 
@@ -151,32 +140,29 @@ function getPost(page: NotionRecord): BlogPost {
     excerpt,
     // Full article content is fetched from the Notion page blocks.
     body: getPropertyText(page, "Description"),
-    category:
-      getPropertyText(page, "Category") || "Financial Guides",
+    category: getPropertyText(page, "Category") || "Financial Guides",
     image: getImage(page),
     seoTitle: getPropertyText(page, "SEO Title") || title,
-    seoDescription:
-      getPropertyText(page, "SEO Description") || excerpt || "",
+    seoDescription: getPropertyText(page, "SEO Description") || excerpt || "",
     publishedDate:
       getPropertyText(page, "Published Date") ||
       page.created_time?.slice(0, 10) ||
       "",
-    author:
-      getPropertyText(page, "Author") ||
-      "Aarya Loans Editorial Team",
+    updatedDate:
+      getPropertyText(page, "Updated Date") ||
+      page.last_edited_time?.slice(0, 10) ||
+      "",
+    author: getPropertyText(page, "Author") || "Aarya Loans Editorial Team",
     url: page.url ?? "",
   };
 }
 
-async function notionRequest<T>(
-  endpoint: string,
-  body?: unknown
-): Promise<T> {
+async function notionRequest<T>(endpoint: string, body?: unknown): Promise<T> {
   const token = process.env.NOTION_API_KEY;
 
   if (!token) {
     throw new Error(
-      "Missing NOTION_API_KEY. Check .env.local and restart Next.js."
+      "Missing NOTION_API_KEY. Check .env.local and restart Next.js.",
     );
   }
 
@@ -200,9 +186,7 @@ async function notionRequest<T>(
       details,
     });
 
-    throw new Error(
-      `Notion API request failed (${response.status}).`
-    );
+    throw new Error(`Notion API request failed (${response.status}).`);
   }
 
   return response.json() as Promise<T>;
@@ -212,9 +196,7 @@ async function queryDataSource(): Promise<NotionRecord[]> {
   const dataSourceId = process.env.NOTION_DATA_SOURCE_ID;
 
   if (!dataSourceId) {
-    throw new Error(
-      "Missing NOTION_DATA_SOURCE_ID in .env.local."
-    );
+    throw new Error("Missing NOTION_DATA_SOURCE_ID in .env.local.");
   }
 
   const pages: NotionRecord[] = [];
@@ -226,14 +208,12 @@ async function queryDataSource(): Promise<NotionRecord[]> {
       {
         page_size: 100,
         ...(startCursor ? { start_cursor: startCursor } : {}),
-      }
+      },
     );
 
     pages.push(...data.results);
 
-    startCursor = data.has_more
-      ? data.next_cursor ?? undefined
-      : undefined;
+    startCursor = data.has_more ? (data.next_cursor ?? undefined) : undefined;
   } while (startCursor);
 
   return pages;
@@ -244,29 +224,22 @@ export async function getPublishedPosts(): Promise<BlogPost[]> {
 
   return pages
     .filter((page) => {
-      const status = getPropertyText(page, "Status")
-        .trim()
-        .toLowerCase();
+      const status = getPropertyText(page, "Status").trim().toLowerCase();
 
       const title =
-        getPropertyText(page, "Title") ||
-        getPropertyText(page, "Name");
+        getPropertyText(page, "Title") || getPropertyText(page, "Name");
 
-      const slug =
-        getPropertyText(page, "Slug").trim() ||
-        makeSlug(title);
+      const slug = getPropertyText(page, "Slug").trim() || makeSlug(title);
 
       return status === "published" && Boolean(slug);
     })
     .map(getPost)
     .sort((a, b) =>
-      (b.publishedDate || "").localeCompare(a.publishedDate || "")
+      (b.publishedDate || "").localeCompare(a.publishedDate || ""),
     );
 }
 
-export async function getPostBySlug(
-  slug: string
-): Promise<BlogPost | null> {
+export async function getPostBySlug(slug: string): Promise<BlogPost | null> {
   const posts = await getPublishedPosts();
 
   return posts.find((post) => post.slug === slug) ?? null;
@@ -278,7 +251,7 @@ export async function getPostBySlug(
  */
 export async function getPageBlocks(
   pageId: string,
-  depth = 0
+  depth = 0,
 ): Promise<BlogBlock[]> {
   if (depth > 5) return [];
 
@@ -293,7 +266,7 @@ export async function getPageBlocks(
     }
 
     const data = await notionRequest<NotionPageResponse>(
-      `/blocks/${pageId}/children?${params.toString()}`
+      `/blocks/${pageId}/children?${params.toString()}`,
     );
 
     for (const block of data.results) {
@@ -308,9 +281,7 @@ export async function getPageBlocks(
       }
     }
 
-    startCursor = data.has_more
-      ? data.next_cursor ?? undefined
-      : undefined;
+    startCursor = data.has_more ? (data.next_cursor ?? undefined) : undefined;
   } while (startCursor);
 
   return blocks;
@@ -320,9 +291,7 @@ export async function getPageBlocks(
  * Convert Notion page blocks to Markdown.
  * Useful for rendering with a Markdown-aware article renderer.
  */
-export function notionBlocksToMarkdown(
-  blocks: BlogBlock[]
-): string {
+export function notionBlocksToMarkdown(blocks: BlogBlock[]): string {
   const lines: string[] = [];
 
   for (const block of blocks) {
@@ -373,13 +342,12 @@ export function notionBlocksToMarkdown(
           "```" + (data.language || ""),
           getRichText(data.rich_text),
           "```",
-          ""
+          "",
         );
         break;
 
       case "image": {
-        const imageUrl =
-          data.external?.url ?? data.file?.url ?? "";
+        const imageUrl = data.external?.url ?? data.file?.url ?? "";
 
         if (imageUrl) {
           const caption = getRichText(data.caption) || "Article image";
@@ -408,5 +376,8 @@ export function notionBlocksToMarkdown(
     }
   }
 
-  return lines.join("\n").replace(/\n{3,}/g, "\n\n").trim();
+  return lines
+    .join("\n")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
 }
